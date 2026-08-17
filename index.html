@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hand Gesture Interactive Sandbox</title>
+  <meta name="description" content="An interactive hand gesture sandbox featuring drawing, elemental particle physics, aura triggers, and procedural flower growth. Powered by MediaPipe." />
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  
+  <!-- MediaPipe CDNs -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  
+  <link rel="stylesheet" href="/index.css" />
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loading-screen">
+    <div class="loader-content">
+      <div class="loader-icon-container">🔮</div>
+      <h1 class="loader-title">Hand Gesture</h1>
+      <p class="loader-subtitle">Loading MediaPipe models...</p>
+      <div class="loader-bar">
+        <div class="loader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Selector (Top-Left corner) -->
+  <div id="project-selector-container" class="hidden">
+    <button id="project-selector-btn" class="selector-btn">
+      <span class="selector-icon">☝️</span>
+      <span class="selector-title">Air Draw</span>
+      <svg class="chevron" viewBox="0 0 24 24" width="16" height="16"><path d="M7 10l5 5 5-5H7z" fill="currentColor"/></svg>
+    </button>
+    <div id="project-menu" class="project-menu hidden">
+      <div class="menu-item active" data-project="air-draw">
+        <span class="item-icon">☝️</span>
+        <div class="item-text">
+          <div class="item-title">Air Draw</div>
+          <div class="item-desc">Gesture-based doodler</div>
+        </div>
+      </div>
+      <div class="menu-item" data-project="naruto">
+        <span class="item-icon">🦊</span>
+        <div class="item-text">
+          <div class="item-title">Naruto Aura</div>
+          <div class="item-desc">Rasengan & Chidori powers</div>
+        </div>
+      </div>
+      <div class="menu-item" data-project="fire-ice">
+        <span class="item-icon">🔥</span>
+        <div class="item-text">
+          <div class="item-title">Fire & Ice</div>
+          <div class="item-desc">Elemental particle physics</div>
+        </div>
+      </div>
+      <div class="menu-item" data-project="neon-lights">
+        <span class="item-icon">💡</span>
+        <div class="item-text">
+          <div class="item-title">Neon Lights</div>
+          <div class="item-desc">Aura tracking & matrix rain</div>
+        </div>
+      </div>
+      <div class="menu-item" data-project="blooming">
+        <span class="item-icon">🌸</span>
+        <div class="item-text">
+          <div class="item-title">Blooming Flower</div>
+          <div class="item-desc">Procedural flower growth</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Toggle Indicator -->
+  <div id="camera-mode-indicator" class="hidden">
+    <span id="camera-mode-text">Camera ON</span>
+  </div>
+
+  <!-- Floating Help Trigger -->
+  <button id="btn-help" class="floating-help-btn hidden" title="How to play">?</button>
+
+  <!-- Main App Container -->
+  <div id="app" class="hidden">
+    <!-- Video Element (Hidden, used as source frame provider for MediaPipe) -->
+    <video id="webcam" autoplay playsinline muted></video>
+
+    <!-- Canvas Layer Stack -->
+    <canvas id="camera-canvas"></canvas>
+    <canvas id="drawing-canvas"></canvas>
+    <canvas id="ui-canvas"></canvas>
+
+    <!-- Gesture HUD -->
+    <div id="gesture-hud">
+      <div id="gesture-icon">🖐️</div>
+      <div id="gesture-label">Ready</div>
+    </div>
+
+    <!-- Video Overlays (Absolute screen positioning, blended screen mode) -->
+    <video id="n" class="fx" src="/naruto.mp4" muted autoplay loop playsinline></video>
+    <video id="s" class="fx" src="/sasuke.mp4" muted autoplay loop playsinline></video>
+
+    <!-- Dynamic Settings Toolbar -->
+    <div id="toolbar">
+      <div class="toolbar-section">
+        <label id="toolbar-title" class="toolbar-label">Air Draw</label>
+      </div>
+      <div class="toolbar-divider"></div>
+
+      <!-- Controls: Air Draw -->
+      <div class="project-controls" data-project="air-draw">
+        <div class="toolbar-section">
+          <label class="toolbar-label">Colors</label>
+          <div id="color-palette">
+            <button class="color-swatch active" data-color="#00f0ff" style="--swatch-color: #00f0ff" title="Cyan"></button>
+            <button class="color-swatch" data-color="#ff00e5" style="--swatch-color: #ff00e5" title="Magenta"></button>
+            <button class="color-swatch" data-color="#39ff14" style="--swatch-color: #39ff14" title="Lime"></button>
+            <button class="color-swatch" data-color="#4d6dff" style="--swatch-color: #4d6dff" title="Electric Blue"></button>
+            <button class="color-swatch" data-color="#ff2d6b" style="--swatch-color: #ff2d6b" title="Hot Pink"></button>
+            <button class="color-swatch" data-color="#ffd700" style="--swatch-color: #ffd700" title="Gold"></button>
+            <button class="color-swatch" data-color="#b400ff" style="--swatch-color: #b400ff" title="Purple"></button>
+            <button class="color-swatch" data-color="#ffffff" style="--swatch-color: #ffffff" title="White"></button>
+          </div>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-section">
+          <label class="toolbar-label" for="thickness-slider">Thickness</label>
+          <input type="range" id="thickness-slider" min="2" max="24" value="6" />
+          <span id="thickness-value" class="slider-value">6px</span>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-section">
+          <label class="toolbar-label" for="glow-slider">Glow</label>
+          <input type="range" id="glow-slider" min="0" max="100" value="60" />
+          <span id="glow-value" class="slider-value">60%</span>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-actions">
+          <button id="btn-undo" class="toolbar-btn" title="Undo last stroke">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12.5 8c-2.65 0-5.05 1.04-6.83 2.73L2.5 7.5v9h9l-3.19-3.19c1.3-1.3 3.1-2.11 5.19-2.11 3.45 0 6.35 2.37 7.16 5.57l2.27-.71C21.69 12.11 17.52 8 12.5 8z" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-clear" class="toolbar-btn" title="Clear canvas">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 4h-3.5l-1-1h-5l-1 1H5v2h14M6 19a2 2 0 002 2h8a2 2 0 002-2V7H6v12z" fill="currentColor"/></svg>
+          </button>
+          <button id="btn-camera-toggle" class="toolbar-btn active" title="Toggle camera view">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" fill="currentColor"/><circle cx="12" cy="12" r="3" fill="currentColor" class="cam-dot"/></svg>
+          </button>
+          <button id="btn-save" class="toolbar-btn" title="Save as PNG">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls: Naruto Aura -->
+      <div class="project-controls hidden" data-project="naruto">
+        <div class="toolbar-section info-section">
+          <p class="info-text">🦊 <strong>Aura Charge</strong></p>
+          <p class="info-desc">Open Right hand for Rasengan.<br>Open Left hand for Chidori.</p>
+        </div>
+      </div>
+
+      <!-- Controls: Fire & Ice -->
+      <div class="project-controls hidden" data-project="fire-ice">
+        <div class="toolbar-section">
+          <label class="toolbar-label">Aura Element</label>
+          <div class="vertical-buttons" id="fire-ice-modes">
+            <button class="selector-pill active" data-mode="fire_ice">🔥 Fire & Ice</button>
+            <button class="selector-pill" data-mode="lightning">⚡ Lightning</button>
+            <button class="selector-pill" data-mode="red_blue">🔵 Red & Blue</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls: Neon Lights -->
+      <div class="project-controls hidden" data-project="neon-lights">
+        <div class="toolbar-section">
+          <label class="toolbar-label">Themes</label>
+          <div class="vertical-buttons" id="neon-themes">
+            <button class="selector-pill active" data-theme="Rainbow">🌈 Rainbow</button>
+            <button class="selector-pill" data-theme="Cyberpunk">🔮 Cyberpunk</button>
+            <button class="selector-pill" data-theme="Lava">🌋 Lava</button>
+            <button class="selector-pill" data-theme="Ocean">🌊 Ocean</button>
+            <button class="selector-pill" data-theme="Galaxy">🌌 Galaxy</button>
+          </div>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-section stats-section">
+          <div class="stat-row">FPS: <span id="neon-fps">0</span></div>
+          <div class="stat-row">Spread: <span id="neon-spread">0%</span></div>
+        </div>
+      </div>
+
+      <!-- Controls: Blooming Flower -->
+      <div class="project-controls hidden" data-project="blooming">
+        <div class="toolbar-section">
+          <label class="toolbar-label">Flower Type</label>
+          <div class="vertical-buttons" id="flower-types">
+            <button class="selector-pill active" data-type="default">🌸 Default</button>
+            <button class="selector-pill" data-type="rose">🌹 Rose</button>
+            <button class="selector-pill" data-type="sunflower">🌻 Sunflower</button>
+          </div>
+        </div>
+        <div class="toolbar-divider"></div>
+        <div class="toolbar-section stats-section">
+          <div class="stat-row">Stems: <span id="flower-stems">1</span></div>
+          <div class="stat-row">Bloom: <span id="flower-bloom">0.20</span></div>
+        </div>
+        <div class="toolbar-divider"></div>
+        <p class="hint-text">D / R / S keys switch types</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Onboarding Modal -->
+  <div id="onboarding-modal" class="hidden">
+    <div class="onboarding-content">
+      <div class="onboarding-modal-icon">🔮</div>
+      <h2 id="onboarding-title" class="onboarding-title">How to Play</h2>
+      
+      <!-- Container for dynamic onboarding details -->
+      <div id="onboarding-grid" class="onboarding-grid">
+        <!-- Will be dynamically populated by JS -->
+      </div>
+      
+      <button id="btn-start" class="btn-primary">Let's Go!</button>
+    </div>
+  </div>
+
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

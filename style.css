@@ -1,0 +1,18 @@
+.nav-inner {
+  display: flex;
+  align-items: center;
+  padding: 28px 48px;
+}
+.nav-spacer {
+  flex: 1;
+}
+.nav-links {
+  display: flex;
+  gap: 36px;
+  list-style: none;
+}
+.nav-end {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+}
