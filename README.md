@@ -227,19 +227,6 @@ Aura Hands can be expanded with:
 
 ---
 
-## 📸 Showcase
-
-> Add screenshots or a short GIF here to show the different Aura Hands experiences.
-
-```text
-[ Air Draw ]   [ Naruto Aura ]   [ Fire & Ice ]
-
-[ Neon Lights ]   [ Blooming Flower ]
-```
-
-A short gameplay GIF would make this repository **way more eye-catching**.
-
----
 
 ## 💡 Inspiration
 
